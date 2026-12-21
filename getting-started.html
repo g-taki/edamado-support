@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>はじめての 5 分 | Edamado for Git</title>
+<style>
+:root { color-scheme: light dark; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif; line-height: 1.8; max-width: 40rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; overflow-wrap: anywhere; }
+h1 { font-size: 1.4rem; line-height: 1.4; }
+h2 { font-size: 1.15rem; margin-top: 2rem; }
+h3 { font-size: 1.05rem; margin-top: 1.6rem; }
+pre { overflow-x: auto; padding: 0.8rem; border: 1px solid; border-radius: 6px; line-height: 1.5; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; }
+pre code { font-size: 0.85em; }
+nav { font-size: 0.9rem; }
+.note { padding: 0.1rem 0.8rem; border-left: 4px solid; }
+</style>
+</head>
+<body>
+<nav><a href="./">Edamado for Git</a> ／ <a href="support">サポート</a></nav>
+<h1>はじめての 5 分</h1>
+<p>Edamado は、GitHub のリポジトリの履歴を iPhone と iPad でグラフにして見るアプリです。</p>
+<ul>
+<li>コミットのグラフ、差分、PR、Issue、CI の結果を読めます。</li>
+<li>自分の Mac にあるクローンも、SSH でつないで同じように見られます（「PC」の機能）。</li>
+<li>自分の PC がなくても、アプリに入っている「デモ PC」で PC の表示を試せます。</li>
+</ul>
+
+<h2 id="login">GitHub でログインする</h2>
+<ol>
+<li>右上の歯車（設定）を押し、「アカウント」を開きます。</li>
+<li>「アカウントを追加」を押すと、確認コードが出ます。</li>
+<li>「確認コードをコピー」を押してから「github.com/login/device を開く」を押し、GitHub のページにコードを貼り付けます。</li>
+<li>GitHub App のインストール画面が出たら、「Only select repositories」を選び、Edamado で見たいリポジトリだけを選びます。</li>
+</ol>
+<ul>
+<li>Edamado が見られるのは、ここで選んだリポジトリと公開リポジトリです。あとから足すときは、設定の「アカウント」にある「GitHub App のインストール・リポジトリの選択」から選び直します。</li>
+<li>トークン（PAT）を使いたい場合は、設定の「アカウント」の「トークンを手入力（予備）」に貼り付けます。履歴とファイルを読むだけなら、fine-grained token の Contents（Read-only）で足ります。非公開リポジトリの PR・Issue も読むときは、Pull requests と Issues（Read-only）も足します。CI の結果は、Checks と Commit statuses（Read-only）です。</li>
+</ul>
+
+<h2 id="add-repository">リポジトリを追加する</h2>
+<ol>
+<li>左上のリポジトリ名（初めは「リポジトリ」）を押し、「登録したリポジトリ」を開きます。</li>
+<li>右上の「＋」（リポジトリを追加）を押します。</li>
+<li>GitHub の一覧から選ぶか、owner/name を入力します。</li>
+</ol>
+
+<h2 id="graph">グラフの見方</h2>
+<ul>
+<li>1 行が 1 コミットです。線の色はブランチごとに保たれます。</li>
+<li>行に付いた札は、ブランチとタグの名前です。</li>
+<li>初めは全ブランチをまとめたグラフが出ます。1 本のブランチに絞ることもできます。</li>
+<li>行の SHA を出すかどうかは、設定の「表示」で切り替えられます。</li>
+<li>行を押すと、コミットの詳細（本文、変更ファイル、差分、関連 PR、CI の状態）が開きます。</li>
+</ul>
+
+<h2 id="no-login">ログインしなくても使えるもの</h2>
+<p>PC の表示とデモ PC は、GitHub にログインしなくても使えます。まず試してみたい人は「<a href="connect-pc#demo">PC をつなぐ</a>」の「まずデモ PC で試す」へ進んでください。</p>
+
+<h2 id="next">次に読むもの</h2>
+<ul>
+<li><a href="connect-pc">PC をつなぐ</a>（自分の Mac のクローンを見る）</li>
+<li><a href="troubleshooting">うまくいかないとき</a></li>
+</ul>
+</body>
+</html>
