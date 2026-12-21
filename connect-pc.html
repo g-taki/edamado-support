@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PC をつなぐ | Edamado for Git</title>
+<style>
+:root { color-scheme: light dark; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif; line-height: 1.8; max-width: 40rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; overflow-wrap: anywhere; }
+h1 { font-size: 1.4rem; line-height: 1.4; }
+h2 { font-size: 1.15rem; margin-top: 2rem; }
+h3 { font-size: 1.05rem; margin-top: 1.6rem; }
+pre { overflow-x: auto; padding: 0.8rem; border: 1px solid; border-radius: 6px; line-height: 1.5; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; }
+pre code { font-size: 0.85em; }
+nav { font-size: 0.9rem; }
+.note { padding: 0.1rem 0.8rem; border-left: 4px solid; }
+</style>
+</head>
+<body>
+<nav><a href="./">Edamado for Git</a> ／ <a href="support">サポート</a></nav>
+<h1>PC をつなぐ</h1>
+<p>自分の Mac にあるクローンを、iPhone・iPad から SSH でつないで見る手順です。</p>
+<ul>
+<li>アプリが Mac で動かすのは、読み取りの git と、フォルダの一覧を読むコマンド（find・pwd）だけです。Mac には書き込みません。</li>
+<li>つなぐための鍵は iPhone・iPad の Secure Enclave で作り、秘密鍵は端末から出ません。</li>
+</ul>
+
+<h2 id="demo">まずデモ PC で試す</h2>
+<p>本物の Mac をつなぐ前に、どう見えるかを試せます。デモ PC は作り物のリポジトリで、通信はしません。</p>
+<ol>
+<li>右上の歯車（設定）→「PC」を開きます。</li>
+<li>「デモ PC を追加（お試し用）」を押します。</li>
+<li>設定を閉じ、左上のリポジトリ名を押して「登録したリポジトリ」を開きます。</li>
+<li>一覧の下のほうにある「sample」を開きます。</li>
+</ol>
+<ul>
+<li>リポジトリをまだ選んでいない画面と、「登録したリポジトリ」が空のときにある「デモ PC で試す」からも、同じように開けます。</li>
+<li>ブランチ、タグ、worktree の札が付いたグラフと、まだ push していないコミットの印を見られます。</li>
+<li>要らなくなったら、設定の「PC」で「デモ PC」を開き、「この PC を消す」で消せます。消したあとも「デモ PC を追加（お試し用）」から何度でも足せます。</li>
+</ul>
+
+<h2 id="requirements">用意するもの</h2>
+<ul>
+<li>Mac（PC の機能は Mac 向けです）</li>
+<li>iPhone・iPad から Mac に届く道
+<ul>
+<li>同じ Wi‑Fi につないでいる、または</li>
+<li>両方に Tailscale などの VPN を入れている（外出先からつなぐ場合）</li>
+</ul></li>
+<li>Mac の git 2.36 以上（ターミナルで <code>git --version</code> と打つと分かります）</li>
+</ul>
+
+<h2 id="step1">手順 1　Mac: リモートログインを有効にする</h2>
+<ol>
+<li>Mac の「システム設定」→「一般」→「共有」を開きます。</li>
+<li>「リモートログイン」をオンにします。</li>
+<li>「アクセスを許可」が「次のユーザのみ」になっている場合は、自分のユーザーを入れます。</li>
+</ol>
+<ul>
+<li>クローンが「書類」「デスクトップ」「ダウンロード」などの保護されたフォルダにあると、リモートログインだけでは読めないことがあります（「Operation not permitted」と出ます）。そのときは、「リモートログイン」の右の「i」を押し、リモートユーザーへの「フルディスクアクセス」を許可する項目をオンにするか、クローンをホームフォルダの直下などへ移します。</li>
+</ul>
+
+<h2 id="step2">手順 2　Mac: つなぐ先の名前と、ログイン名を調べる</h2>
+<p>ターミナルで次を打ちます。</p>
+<pre><code>whoami</code></pre>
+<ul>
+<li>出てきた名前が、あとで入れる「ユーザー」です。メールアドレスではありません。</li>
+</ul>
+<p>つなぐ先（「ホスト」に入れるもの）は、次のどれかです。</p>
+<ul>
+<li>同じ Wi‑Fi のとき: Mac の IP アドレス（「システム設定」→「Wi‑Fi」→ つないでいるネットワークの「詳細」で分かります）</li>
+<li>Tailscale のとき: Tailscale の画面に出る Mac の名前（MagicDNS の名前）か、100. で始まる IP アドレス</li>
+</ul>
+
+<h2 id="step3">手順 3　iPhone: 公開鍵をコピーする</h2>
+<ol>
+<li>Edamado の設定 →「PC」を開きます。</li>
+<li>「この端末の鍵」の「公開鍵をコピー」を押します。</li>
+</ol>
+<ul>
+<li>鍵は <code>restrict ecdsa-sha2-nistp256 …… edamado</code> のような 1 行です。先頭の restrict は、転送や端末の割り当てを止めるための印なので、そのまま使います。</li>
+<li>鍵は iPhone・iPad ごとに別です。iPad でも使うときは、iPad でもこの手順をします。</li>
+</ul>
+
+<h2 id="step4">手順 4　Mac: 公開鍵を authorized_keys に足す</h2>
+<h3>方法 A　iPhone と Mac が同じ Apple アカウントで、ユニバーサルクリップボードが使える場合</h3>
+<p>手順 3 でコピーしたまま、Mac のターミナルで次の 1 行を打ちます。</p>
+<pre><code>k="$(pbpaste)" &amp;&amp; case "$k" in *$'\n'*) k=;; esac &amp;&amp; case "$k" in "restrict ecdsa-sha2-nistp256 "*" edamado") mkdir -p ~/.ssh &amp;&amp; chmod 700 ~/.ssh &amp;&amp; printf '\n%s\n' "$k" &gt;&gt; ~/.ssh/authorized_keys &amp;&amp; chmod 600 ~/.ssh/authorized_keys &amp;&amp; echo 追加しました;; *) echo "コピーした内容が Edamado の公開鍵ではありません";; esac</code></pre>
+<p>「追加しました」と出れば足せています。「コピーした内容が Edamado の公開鍵ではありません」と出たときは、iPhone で「公開鍵をコピー」をもう一度押すか、方法 B にしてください。</p>
+<h3>方法 B　それ以外の場合</h3>
+<ol>
+<li>iPhone で「公開鍵を共有」を押し、AirDrop やメモで Mac に送ります。</li>
+<li>Mac のターミナルで次を打ち、<code>ここに公開鍵の1行</code> の部分を、送った 1 行に置き換えます（前後の ' は残します）。</li>
+</ol>
+<pre><code>mkdir -p ~/.ssh &amp;&amp; chmod 700 ~/.ssh &amp;&amp; printf '\n%s\n' 'ここに公開鍵の1行' &gt;&gt; ~/.ssh/authorized_keys &amp;&amp; chmod 600 ~/.ssh/authorized_keys</code></pre>
+<p>確かめ方: 次を打ち、最後の行が <code>restrict ecdsa-sha2-nistp256</code> で始まり <code>edamado</code> で終わる 1 行になっていれば大丈夫です。</p>
+<pre><code>tail -n 2 ~/.ssh/authorized_keys</code></pre>
+
+<h2 id="step5">手順 5　iPhone: PC を登録して、接続を試す</h2>
+<ol>
+<li>設定 →「PC」→「PC を追加」を開きます。</li>
+<li>次を入れて、右上の「保存」を押します。
+<ul>
+<li>名前: 好きな名前（例: studio）</li>
+<li>ホスト: 手順 2 の IP アドレスか MagicDNS の名前</li>
+<li>ポート: 22（変えていなければそのまま）</li>
+<li>ユーザー: 手順 2 の whoami の値</li>
+<li>git のパス: /usr/bin/git（Homebrew の git を使う場合は、Apple シリコンの Mac なら /opt/homebrew/bin/git、Intel の Mac なら /usr/local/bin/git。<code>which git</code> で分かります）</li>
+</ul></li>
+<li>登録した PC を開き、「接続を試す」を押します。</li>
+<li>「PC から届いたホスト鍵」が出たら、Mac のターミナルで画面に出ているコマンドを打ちます（例: <code>ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub</code>）。</li>
+<li>Mac に出た SHA256: で始まる値と、画面の値が同じなら「同じだったので信頼する」を押します。</li>
+<li>「つながりました（git version ……）。」と出れば完了です。</li>
+</ol>
+<ul>
+<li>値が違うときは信頼しないでください。別の機械につながっている可能性があります。</li>
+<li>つながらないときは、アプリに出た文の下の「原因と直し方」か、<a href="troubleshooting">うまくいかないとき</a>を見てください。</li>
+</ul>
+
+<h2 id="step6">手順 6　iPhone: Mac のリポジトリを選ぶ</h2>
+<ol>
+<li>同じ画面の「リポジトリを追加」を押します。</li>
+<li>フォルダをたどります。Git のリポジトリには「Git のリポジトリ」の印が付いています。</li>
+<li>名前を押して選び、「保存」を押します（パスを直接入れることもできます）。</li>
+</ol>
+<ul>
+<li>GitHub のリポジトリと関連付けると、そのリポジトリの画面で GitHub と PC の表示を切り替えられます。</li>
+<li>登録した Mac のリポジトリは、「登録したリポジトリ」の一覧に出ます。</li>
+</ul>
+
+<h2 id="notes">知っておくこと</h2>
+<ul>
+<li>「未プッシュ」は Mac の追跡情報で見た値で、GitHub の今の状態とは限りません。</li>
+<li>Mac に届かないときも見られるよう、最後に読めた履歴を最長 30 日、端末に保存します（変更ファイルと差分は保存しません）。PC かリポジトリの登録を消すと一緒に消えます。</li>
+</ul>
+</body>
+</html>
