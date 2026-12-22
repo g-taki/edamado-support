@@ -14,6 +14,7 @@ pre { overflow-x: auto; padding: 0.8rem; border: 1px solid; border-radius: 6px; 
 code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; }
 pre code { font-size: 0.85em; }
 nav { font-size: 0.9rem; }
+kbd { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85em; padding: 0 0.3em; border: 1px solid; border-radius: 4px; }
 .note { padding: 0.1rem 0.8rem; border-left: 4px solid; }
 </style>
 </head>
@@ -36,7 +37,23 @@ nav { font-size: 0.9rem; }
 
 <h2 id="publickey">PC に鍵を受け入れてもらえませんでした（Permission denied (publickey)）</h2>
 <p>アプリの文:「PC に鍵を受け入れてもらえませんでした。PC の ~/.ssh/authorized_keys に、このアプリの公開鍵が入っているか確かめてください。」</p>
-<p>ターミナルの ssh で言う Permission denied (publickey) と同じ状態です。上から順に確かめてください。</p>
+<p>ターミナルの ssh で言う Permission denied (publickey) と同じ状態です。多くは、iPhone の鍵が Mac にまだ入っていないだけです。</p>
+<h3 id="publickey-first">まずこれを試す（鍵を Mac に足し直す）</h3>
+<p>Mac でこのページを開いて、上から順にやってください。同じ鍵を何度足しても、害はありません。</p>
+<ol>
+<li>Mac: ターミナルを開きます（<kbd>⌘</kbd> を押しながら <kbd>スペース</kbd> を押し、「ターミナル」と打って <kbd>Return</kbd>）。</li>
+<li>Mac: 下の枠の 1 行を、全部選んでコピーし（<kbd>⌘</kbd> + <kbd>C</kbd>）、ターミナルに貼ります（<kbd>⌘</kbd> + <kbd>V</kbd>）。<strong>まだ <kbd>Return</kbd> は押しません。</strong>
+<pre><code>k="$(pbpaste)"; case "$k" in *[^A-Za-z0-9+/=\ -]*) k=;; esac &amp;&amp; case "$k" in "restrict ecdsa-sha2-nistp256 "*" edamado") if printf '%s\n' "$k" | ssh-keygen -lf - &gt;/dev/null 2&gt;&amp;1; then mkdir -p ~/.ssh &amp;&amp; chmod 700 ~/.ssh &amp;&amp; printf '\n%s\n' "$k" &gt;&gt; ~/.ssh/authorized_keys &amp;&amp; chmod 600 ~/.ssh/authorized_keys &amp;&amp; echo 追加しました || echo "~/.ssh に書き込めませんでした"; else echo "コピーした内容が Edamado の公開鍵ではありません"; fi;; *) echo "コピーした内容が Edamado の公開鍵ではありません";; esac</code></pre></li>
+<li>iPhone: Edamado の設定 →「PC」を開き、「この端末の鍵」の「公開鍵をコピー」を押します（ボタンが「コピーしました」に変わります。変わったあとでも、もう一度押せます）。</li>
+<li>Mac: ターミナルの窓を押して前に出し、<kbd>Return</kbd> を押します。「追加しました」と出れば足せています。</li>
+<li>iPhone: 設定 →「PC」で、この PC を開き、「接続を試す」を押します。「つながりました（git version ……）。」と出れば直っています。</li>
+</ol>
+<ul>
+<li>「コピーした内容が Edamado の公開鍵ではありません」と出たときは、iPhone でもう一度「公開鍵をコピー」を押し（「コピーしました」のままでも押せます）、数秒待ってから、ターミナルで <kbd>↑</kbd> を押して前の 1 行を出し、<kbd>Return</kbd> を押します。何度やっても同じなら、iPhone と Mac でユニバーサルクリップボードが使えていません。「<a href="connect-pc#step4-no-clipboard">PC をつなぐ</a>」の、使えないとき向けの方法にします。</li>
+<li>詳しい説明は「<a href="connect-pc#step4">PC をつなぐ</a>」の手順 4 にあります。</li>
+</ul>
+<h3 id="publickey-causes">これで直らないとき（原因を順に確かめる）</h3>
+<p>上から順に確かめてください。</p>
 <ol>
 <li>ユーザーが合っているか
 <ul>
