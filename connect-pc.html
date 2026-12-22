@@ -14,6 +14,7 @@ pre { overflow-x: auto; padding: 0.8rem; border: 1px solid; border-radius: 6px; 
 code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; }
 pre code { font-size: 0.85em; }
 nav { font-size: 0.9rem; }
+kbd { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85em; padding: 0 0.3em; border: 1px solid; border-radius: 4px; }
 .note { padding: 0.1rem 0.8rem; border-left: 4px solid; }
 </style>
 </head>
@@ -62,7 +63,7 @@ nav { font-size: 0.9rem; }
 </ul>
 
 <h2 id="step2">手順 2　Mac: つなぐ先の名前と、ログイン名を調べる</h2>
-<p>ターミナルで次を打ちます。</p>
+<p>Mac のターミナルを開きます（<kbd>⌘</kbd> を押しながら <kbd>スペース</kbd> を押し、「ターミナル」と打って <kbd>Return</kbd>）。次を打ちます。</p>
 <pre><code>whoami</code></pre>
 <ul>
 <li>出てきた名前が、あとで入れる「ユーザー」です。メールアドレスではありません。</li>
@@ -73,31 +74,7 @@ nav { font-size: 0.9rem; }
 <li>Tailscale のとき: Tailscale の画面に出る Mac の名前（MagicDNS の名前）か、100. で始まる IP アドレス</li>
 </ul>
 
-<h2 id="step3">手順 3　iPhone: 公開鍵をコピーする</h2>
-<ol>
-<li>Edamado の設定 →「PC」を開きます。</li>
-<li>「この端末の鍵」の「公開鍵をコピー」を押します。</li>
-</ol>
-<ul>
-<li>鍵は <code>restrict ecdsa-sha2-nistp256 …… edamado</code> のような 1 行です。先頭の restrict は、転送や端末の割り当てを止めるための印なので、そのまま使います。</li>
-<li>鍵は iPhone・iPad ごとに別です。iPad でも使うときは、iPad でもこの手順をします。</li>
-</ul>
-
-<h2 id="step4">手順 4　Mac: 公開鍵を authorized_keys に足す</h2>
-<h3>方法 A　iPhone と Mac が同じ Apple アカウントで、ユニバーサルクリップボードが使える場合</h3>
-<p>手順 3 でコピーしたまま、Mac のターミナルで次の 1 行を打ちます。</p>
-<pre><code>k="$(pbpaste)" &amp;&amp; case "$k" in *$'\n'*) k=;; esac &amp;&amp; case "$k" in "restrict ecdsa-sha2-nistp256 "*" edamado") mkdir -p ~/.ssh &amp;&amp; chmod 700 ~/.ssh &amp;&amp; printf '\n%s\n' "$k" &gt;&gt; ~/.ssh/authorized_keys &amp;&amp; chmod 600 ~/.ssh/authorized_keys &amp;&amp; echo 追加しました;; *) echo "コピーした内容が Edamado の公開鍵ではありません";; esac</code></pre>
-<p>「追加しました」と出れば足せています。「コピーした内容が Edamado の公開鍵ではありません」と出たときは、iPhone で「公開鍵をコピー」をもう一度押すか、方法 B にしてください。</p>
-<h3>方法 B　それ以外の場合</h3>
-<ol>
-<li>iPhone で「公開鍵を共有」を押し、AirDrop やメモで Mac に送ります。</li>
-<li>Mac のターミナルで次を打ち、<code>ここに公開鍵の1行</code> の部分を、送った 1 行に置き換えます（前後の ' は残します）。</li>
-</ol>
-<pre><code>mkdir -p ~/.ssh &amp;&amp; chmod 700 ~/.ssh &amp;&amp; printf '\n%s\n' 'ここに公開鍵の1行' &gt;&gt; ~/.ssh/authorized_keys &amp;&amp; chmod 600 ~/.ssh/authorized_keys</code></pre>
-<p>確かめ方: 次を打ち、最後の行が <code>restrict ecdsa-sha2-nistp256</code> で始まり <code>edamado</code> で終わる 1 行になっていれば大丈夫です。</p>
-<pre><code>tail -n 2 ~/.ssh/authorized_keys</code></pre>
-
-<h2 id="step5">手順 5　iPhone: PC を登録して、接続を試す</h2>
+<h2 id="step3">手順 3　iPhone: PC を登録する</h2>
 <ol>
 <li>設定 →「PC」→「PC を追加」を開きます。</li>
 <li>次を入れて、右上の「保存」を押します。
@@ -108,14 +85,49 @@ nav { font-size: 0.9rem; }
 <li>ユーザー: 手順 2 の whoami の値</li>
 <li>git のパス: /usr/bin/git（Homebrew の git を使う場合は、Apple シリコンの Mac なら /opt/homebrew/bin/git、Intel の Mac なら /usr/local/bin/git。<code>which git</code> で分かります）</li>
 </ul></li>
-<li>登録した PC を開き、「接続を試す」を押します。</li>
+</ol>
+<p>鍵がまだ Mac に入っていないので、ここでは「接続を試す」を押さず、次の手順 4 に進みます。</p>
+
+<h2 id="step4">手順 4　鍵を Mac に足す</h2>
+<p>iPhone の鍵（公開鍵）を Mac に覚えさせます。<strong>この手順は、Mac でこのページを開いて進めると楽です</strong>（下のコマンドをコピーするため）。上から順にやれば終わります。</p>
+<ol>
+<li>Mac: ターミナルを開きます。キーボードの <kbd>⌘</kbd>（command）を押しながら <kbd>スペース</kbd> を押し、「ターミナル」と打って <kbd>Return</kbd> を押すと開きます（Launchpad の「その他」の中にもあります）。</li>
+<li>Mac: 下の枠の 1 行を、全部選んでコピーし（<kbd>⌘</kbd> + <kbd>C</kbd>）、ターミナルに貼ります（<kbd>⌘</kbd> + <kbd>V</kbd>）。<strong>まだ <kbd>Return</kbd> は押しません。</strong>
+<pre><code>k="$(pbpaste)"; case "$k" in *[^A-Za-z0-9+/=\ -]*) k=;; esac &amp;&amp; case "$k" in "restrict ecdsa-sha2-nistp256 "*" edamado") if printf '%s\n' "$k" | ssh-keygen -lf - &gt;/dev/null 2&gt;&amp;1; then mkdir -p ~/.ssh &amp;&amp; chmod 700 ~/.ssh &amp;&amp; printf '\n%s\n' "$k" &gt;&gt; ~/.ssh/authorized_keys &amp;&amp; chmod 600 ~/.ssh/authorized_keys &amp;&amp; echo 追加しました || echo "~/.ssh に書き込めませんでした"; else echo "コピーした内容が Edamado の公開鍵ではありません"; fi;; *) echo "コピーした内容が Edamado の公開鍵ではありません";; esac</code></pre></li>
+<li>iPhone: Edamado の設定 →「PC」を開き、「この端末の鍵」の「公開鍵をコピー」を押します。ボタンが「コピーしました」に変わります（変わったあとでも、もう一度押せます）。</li>
+<li>Mac: ターミナルの窓を押して前に出し、<kbd>Return</kbd> を押します。</li>
+<li>「追加しました」と出れば、鍵は足せています。iPhone に戻って、手順 5 に進みます。</li>
+</ol>
+<p>念のため確かめるとき: ターミナルで次を打ち、最後の行が <code>restrict ecdsa-sha2-nistp256</code> で始まり <code>edamado</code> で終わる 1 行になっていれば大丈夫です。</p>
+<pre><code>tail -n 2 ~/.ssh/authorized_keys</code></pre>
+
+<ul>
+<li>上の 2 と 3 の順番には理由があります。コマンドを先にターミナルへ貼っておき、そのあとで iPhone で鍵をコピーすると、鍵が Mac のクリップボードに入り、<kbd>Return</kbd> で動いたコマンドがそれを読み取ります。逆の順にすると、このページのコマンドをコピーしたときに、鍵が上書きされます。</li>
+<li>「コピーした内容が Edamado の公開鍵ではありません」と出たとき: iPhone でもう一度「公開鍵をコピー」を押し（「コピーしました」のままでも押せます）、数秒待ってから、ターミナルで <kbd>↑</kbd> を押して前の 1 行を出し、<kbd>Return</kbd> を押します。何度やっても同じなら、<a href="#step4-no-clipboard">ユニバーサルクリップボードが使えないとき</a>の方法にします。</li>
+<li>鍵は iPhone・iPad ごとに別です。iPad でも使うときは、iPad でもこの手順をします。</li>
+<li>鍵の先頭の <code>restrict</code> は、転送や端末の割り当てを止めるための印なので、そのまま使います。</li>
+</ul>
+
+<h3 id="step4-no-clipboard">ユニバーサルクリップボードが使えないとき</h3>
+<p>iPhone と Mac の Apple アカウントが違う、Handoff がオフ、などで、iPhone でコピーしたものが Mac で貼れないときの方法です。上の 1 と 2 まではそのまま（ターミナルにコマンドを貼って、<kbd>Return</kbd> は押さない）。3 と 4 の代わりに、次をします。</p>
+<ol>
+<li>iPhone: 設定 →「PC」の「この端末の鍵」で「公開鍵を共有」を押し、AirDrop、メモ、メッセージなどで、鍵の 1 行を Mac に送ります。</li>
+<li>Mac: 届いた鍵の 1 行を開き、途中で改行されていないか確かめて、全部を選んでコピーします（<kbd>⌘</kbd> + <kbd>C</kbd>）。</li>
+<li>Mac: ターミナルの窓を押して前に出し、<kbd>Return</kbd> を押します。「追加しました」と出れば完了です。</li>
+</ol>
+<p>メモやメールを経由すると、途中に改行が入ったり文字が変わったりすることがあります。改行や読めない文字が入ると「追加しました」が出ません。文字が 1 つ変わっただけのときは気づけないので、手順 5 で「PC に鍵を受け入れてもらえませんでした」と出たら、送り方を変えるか、iPhone の画面に出ている鍵の 1 行を長押しで選んでコピーし、もう一度送ってください。</p>
+
+<h2 id="step5">手順 5　iPhone: 接続を試す</h2>
+<ol>
+<li>設定 →「PC」で、手順 3 で登録した PC を開きます。</li>
+<li>「接続を試す」を押します。</li>
 <li>「PC から届いたホスト鍵」が出たら、Mac のターミナルで画面に出ているコマンドを打ちます（例: <code>ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub</code>）。</li>
 <li>Mac に出た SHA256: で始まる値と、画面の値が同じなら「同じだったので信頼する」を押します。</li>
 <li>「つながりました（git version ……）。」と出れば完了です。</li>
 </ol>
 <ul>
 <li>値が違うときは信頼しないでください。別の機械につながっている可能性があります。</li>
-<li>つながらないときは、アプリに出た文の下の「原因と直し方」か、<a href="troubleshooting">うまくいかないとき</a>を見てください。</li>
+<li>つながらないときは、アプリに出た文の下の「原因と直し方」か、<a href="troubleshooting">うまくいかないとき</a>を見てください。「PC に鍵を受け入れてもらえませんでした」と出たときは、<a href="troubleshooting#publickey">まずこれを試す</a>が早道です。</li>
 </ul>
 
 <h2 id="step6">手順 6　iPhone: Mac のリポジトリを選ぶ</h2>
